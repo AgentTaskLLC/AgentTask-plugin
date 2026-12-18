@@ -33,11 +33,9 @@ may work when unambiguous. Codex and other skill-capable harnesses use the
 | `finish` | Verify completion, report the result, and close when authorized. |
 | `crews` | Sync references, engage an approved roster, inspect mentions, or manage hooks. |
 
-Each command's `allowed-tools` names the AgentTask MCP tools that command actually
-uses, so a write command does preapprove its own writes — `/start` can claim a task,
-`/note` can create a note. No command preapproves shell, file writes, or another
-server's tools, and `report` and `standup` are restricted to read-only tools.
-This is scoping, not a sandbox: everything else remains subject to the host's permissions.
+Commands preapprove nothing beyond `Read`, `Grep`, and `Glob`. Every AgentTask MCP
+call, delegation, shell command, and file write goes through the host's normal
+permission prompts, so you approve each tool the first time a command uses it.
 The reporter's **subagent** `tools` allowlist is the structural read-only boundary.
 Commands preserve the session's model; no command silently selects a vendor model.
 
@@ -67,23 +65,14 @@ into auto-discovered skills or `AGENTS.md`. Claude native agents need explicit
 allowlists. Other harnesses must enforce restrictions with their own APIs before
 claiming equivalent isolation. See [crew procedures](commands/crews.md).
 
-The bundled `hooks/hooks.json` is a **session lifecycle hook**: it reads a branch
-ticket hint and never calls the network, edits files, or changes the board.
-Claude Code discovers it natively. Current Codex versions also discover this
-default path and supply the compatible plugin-root variable; Codex requires
-reviewing and trusting the hook definition before running it.
-PR URLs are recorded by the authorized workflow, not by a hidden API-key shell hook.
+The plugin ships no hooks and no scripts: installing it runs nothing on your
+computer. PR URLs are recorded by the authorized workflow, not by a shell hook.
 
-The separate [Git hook installer](git-hooks/install-crew-hooks.sh) is opt-in.
-It honors `core.hooksPath`, preserves foreign hooks unless explicitly replaced,
-and stays silent in repositories without synced crews. Blocking mode acknowledges
-a review; it cannot verify that a crew actually ran.
-
-The optional [status-line script](statusline/crew-statusline.sh) uses
-`workspace.current_dir`, then `cwd`, from Claude's JSON input. Point user settings
-at a stable absolute script path. It outputs nothing when no crews or no jq are
-available. Shell helpers are supported on macOS/Linux; Windows requires a compatible
-Bash/Git environment and is not covered by the shell integration tests.
+Optional local helpers live outside the plugin, in the repository's
+[`extras/` folder](https://github.com/AgentTaskLLC/AgentTask-plugin/tree/main/extras): an opt-in Git pre-push crew reminder, a Claude crew
+status line, and a SessionStart branch-ticket hint you can add to your own
+settings. Install them yourself if you want them; they need Bash, Git, and jq on
+macOS/Linux.
 
 See [compatibility](../../docs/COMPATIBILITY.md), [security](../../SECURITY.md),
 and [release notes](../../CHANGELOG.md).

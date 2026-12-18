@@ -1,7 +1,6 @@
 ---
 description: Close out completed work — resolve subtasks, post a summary, confirm the PR is merged, and set the task to done.
 argument-hint: "[task code/title, or empty for the active task]"
-allowed-tools: mcp__plugin_agent-task_agent-task__fetch, mcp__plugin_agent-task_agent-task__search, mcp__plugin_agent-task_agent-task__list_subtasks, mcp__plugin_agent-task_agent-task__list_space_members, mcp__plugin_agent-task_agent-task__update_subtask, mcp__plugin_agent-task_agent-task__update_task, mcp__plugin_agent-task_agent-task__add_comment
 ---
 
 # /finish — wrap up a task

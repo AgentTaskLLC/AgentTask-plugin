@@ -45,9 +45,9 @@ the [connection guide](docs/CONNECT.md) and [compatibility guide](docs/COMPATIBI
 - Claude Code commands for start, plan, update, triage, standup, report, organize,
   note, init, finish, and crews.
 - A Claude Code reporter with an explicit read-only tool allowlist.
-- A local, read-only session hook that surfaces a branch ticket hint in Claude Code
-  and compatible Codex versions after hook trust review.
-- Optional Git pre-push reminders and an optional Claude crew status line.
+- No hooks or scripts in the installed plugin. Optional local helpers (a Git
+  pre-push crew reminder, a Claude crew status line, and a SessionStart branch
+  ticket hint) live in [`extras/`](extras/README.md) and are installed by hand.
 - A configuration generator that emits credential references, never secret values.
 
 The shipped connection is header-free OAuth at
@@ -66,7 +66,7 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-dev.txt
 .venv/bin/python scripts/validate.py
 .venv/bin/python -m unittest discover -s tests -v
-shellcheck plugins/agent-task/git-hooks/* plugins/agent-task/scripts/*.sh plugins/agent-task/statusline/*.sh
+shellcheck extras/git-hooks/* extras/session-start/*.sh extras/statusline/*.sh
 ```
 
 [Contributing](CONTRIBUTING.md) covers verification and release preparation.

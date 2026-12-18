@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.5.0 - 2026-12-18
+
+### Changed
+
+- The installed plugin now ships only Markdown, JSON, and its icon, to meet the Claude
+  directory policy for organizations that are not Verified. Installing it runs nothing on
+  your computer.
+- Commands preapprove only `Read`, `Grep`, and `Glob`. AgentTask MCP tools and delegation
+  now go through the host's normal permission prompts the first time a command uses them.
+
+### Moved
+
+- The Git pre-push crew reminder, the Claude crew status line, and the SessionStart branch
+  ticket hint moved from the plugin to the repository's `extras/` folder. They still work,
+  but you install them by hand; see `extras/README.md`.
+
+### Removed
+
+- The bundled SessionStart hook (`hooks/hooks.json`). Add `extras/session-start` to your own
+  settings to keep the branch ticket hint.
+
 ## 0.4.1 - 2026-12-18
 
 ### Added

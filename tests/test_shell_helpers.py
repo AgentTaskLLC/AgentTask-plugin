@@ -6,10 +6,10 @@ import subprocess
 import tempfile
 import unittest
 
-PLUGIN = Path(__file__).resolve().parents[1] / "plugins/agent-task"
-INSTALLER = PLUGIN / "git-hooks/install-crew-hooks.sh"
-STATUS = PLUGIN / "statusline/crew-statusline.sh"
-SESSION = PLUGIN / "scripts/session-start.sh"
+EXTRAS = Path(__file__).resolve().parents[1] / "extras"
+INSTALLER = EXTRAS / "git-hooks/install-crew-hooks.sh"
+STATUS = EXTRAS / "statusline/crew-statusline.sh"
+SESSION = EXTRAS / "session-start/session-start.sh"
 UUID = "01234567-89ab-cdef-0123-456789abcdef"
 
 

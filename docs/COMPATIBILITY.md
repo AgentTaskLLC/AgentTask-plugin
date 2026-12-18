@@ -11,9 +11,9 @@ credential interpolation are adapter details.
 | Workflow entry points | Namespaced slash commands | Natural language via command skill | Shared procedures | Shared procedures |
 | Restricted reporter | Bundled native subagent | Reporting skill; native restrictions required for isolation | Same limitation | Same limitation |
 | Crew references | Portable JSON plus optional native agent | Portable JSON | Portable JSON | Reference data |
-| Lifecycle ticket hint | Bundled SessionStart hook | Same hook on compatible versions, after trust review | No adapter claimed | None |
-| Git pre-push reminder | Optional Bash script | Same script | Same script | Independent of MCP client |
-| Crew status line | Optional Claude JSON adapter | Not supported by this adapter | Not supported by this adapter | None |
+| Lifecycle ticket hint | Optional script in `extras/`, added to user settings | Same script on compatible versions | No adapter claimed | None |
+| Git pre-push reminder | Optional Bash script in `extras/` | Same script | Same script | Independent of MCP client |
+| Crew status line | Optional Claude JSON adapter in `extras/` | Not supported by this adapter | Not supported by this adapter | None |
 | Recurring work | User-requested native scheduler | User-requested native scheduler | Discover native support | Discover native support |
 
 Skill discovery conventions vary by client and version. Keep the entire
@@ -26,11 +26,10 @@ The repository does not install or reconfigure a user's global skills, scheduler
 or tool permissions. Commands do not pin a model. Server-authored model/runtime
 preferences remain subject to the user's choice and actual host support.
 
-Current Codex [hook documentation](https://learn.chatgpt.com/docs/hooks) specifies
-default discovery of `hooks/hooks.json`, a compatible `CLAUDE_PLUGIN_ROOT`
-variable, and the same SessionStart `cwd` payload. This bundle uses that shared
-format. Installation does not grant hook trust; older versions or disabled hooks
-may not run it. The separate status-line adapter remains Claude-specific.
+The installed plugin ships no hooks and no scripts. The optional SessionStart
+ticket hint in `extras/session-start/` uses the same `cwd` payload in Claude Code
+and compatible Codex versions; you add it to your own hook settings. The
+status-line adapter remains Claude-specific.
 
 ## Validation level
 

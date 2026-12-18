@@ -1,7 +1,7 @@
 ---
 description: Break a task into well-formed subtasks and begin execution when requested.
 argument-hint: "[task code/title, or describe the work]"
-allowed-tools: Read, Grep, Glob, mcp__plugin_agent-task_agent-task__fetch, mcp__plugin_agent-task_agent-task__search, mcp__plugin_agent-task_agent-task__list_subtasks, mcp__plugin_agent-task_agent-task__list_space_members, mcp__plugin_agent-task_agent-task__create_task, mcp__plugin_agent-task_agent-task__create_subtask, mcp__plugin_agent-task_agent-task__update_task, mcp__plugin_agent-task_agent-task__update_subtask, mcp__plugin_agent-task_agent-task__add_comment
+allowed-tools: Read, Grep, Glob
 ---
 
 # /plan — break a task into subtasks
