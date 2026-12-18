@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.4.0 - Unreleased
+## 0.4.1 - 2026-12-18
+
+### Added
+
+- Directory listing assets: a 1024 px square icon at `.claude-plugin/icon.png` and
+  `privacyPolicyUrl` in the plugin manifest, both required by the Claude directory.
+
+## 0.4.0 - 2026-09-08
 
 ### Added
 
