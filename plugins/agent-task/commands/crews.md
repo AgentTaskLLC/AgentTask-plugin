@@ -1,7 +1,7 @@
 ---
 description: Sync crew references, engage an approved project roster, inspect mentions, or manage optional Git hooks.
 argument-hint: "sync [project] | sync-execute [project] | check | push <file> | recommend [crew] | loop [crew] | hook <install|uninstall|status>"
-allowed-tools: Read, Grep, Glob, Task, mcp__plugin_agent-task_agent-task__fetch, mcp__plugin_agent-task_agent-task__list_spaces, mcp__plugin_agent-task_agent-task__list_projects, mcp__plugin_agent-task_agent-task__list_crews, mcp__plugin_agent-task_agent-task__list_project_crews, mcp__plugin_agent-task_agent-task__list_comments, mcp__plugin_agent-task_agent-task__update_crew
+allowed-tools: Read, Grep, Glob
 ---
 
 # Crews
@@ -90,31 +90,13 @@ scheduler only when recurring execution was requested. Cadence fields on a crew
 are preferences, not permission. Report where the runner executes and its actual
 lifecycle limitations; do not assume every harness has Claude Code's `/loop`.
 
-## Git hook
+## Git hook and status line
 
-Run the shipped installer from the consuming repository using the resolved plugin
-path. In Claude Code it is `${CLAUDE_PLUGIN_ROOT}`; elsewhere locate the bundle.
+The optional Git pre-push crew reminder and Claude crew status line are not part
+of the installed plugin. They live in the `extras/` folder of the canonical
+repository: https://github.com/AgentTaskLLC/AgentTask-plugin/tree/main/extras
 
-```bash
-bash "${CLAUDE_PLUGIN_ROOT}/git-hooks/install-crew-hooks.sh" status
-bash "${CLAUDE_PLUGIN_ROOT}/git-hooks/install-crew-hooks.sh" install
-bash "${CLAUDE_PLUGIN_ROOT}/git-hooks/install-crew-hooks.sh" uninstall
-```
-
-Installation is opt-in. `--blocking` requires acknowledgment before a push when
-synced crews exist; otherwise the hook only reminds. `--force` explicitly replaces
-a foreign hook and backs it up. `--no-backup` only suppresses that backup and
-requires `--force`. Status/uninstall preserve foreign hooks.
-
-The hook checks portable references and Claude crew files. It does not run crews
-or prove a review happened. `AGENT_TASK_HOOK_ACK=1` acknowledges blocking mode;
-`AGENT_TASK_HOOK_SILENT=true` suppresses messages without changing the decision.
-It respects the repository's `core.hooksPath`.
-
-## Status line
-
-The optional `statusline/crew-statusline.sh` reads Claude's JSON payload and uses
-`workspace.current_dir` (then `cwd`) to find synced Claude crews. Configure a
-stable absolute path to the script in user settings; do not assume
-`CLAUDE_PLUGIN_ROOT` exists in a user-defined status-line command. Missing jq,
-invalid input, or no crews produces no status text.
+When the user asks to install, check, or remove them, point them to that folder's
+README and let them run the installer themselves. Do not download or run these
+scripts on the user's behalf. The hook is a reminder: it does not run crews or
+prove a review happened.

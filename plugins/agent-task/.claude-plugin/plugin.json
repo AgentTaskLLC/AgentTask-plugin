@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "agent-task",
   "displayName": "AgentTask",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "AgentTask workflows for tasks, projects, notes, reports, and crews. Shared skills for MCP-capable agents, with Claude Code commands and a read-only reporter.",
   "author": {
     "name": "AgentTask",

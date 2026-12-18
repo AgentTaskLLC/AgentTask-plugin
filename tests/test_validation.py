@@ -38,37 +38,34 @@ class ValidationTests(unittest.TestCase):
     def command(self, name):
         return Path("plugins/agent-task/commands") / name
 
-    def test_scoped_grants_cannot_smuggle_shell_or_write_past_the_denylist(self):
-        # Claude Code writes a narrowed grant as Name(argument). Matching whole entries would let
-        # Bash(...) and Write(...) through a ban that only rejects the bare names.
-        for value in ("Bash(rm -rf /), mcp__plugin_agent-task_agent-task__fetch",
-                      "Write(/etc/passwd), mcp__plugin_agent-task_agent-task__fetch",
-                      "WebFetch(domain:evil.example), mcp__plugin_agent-task_agent-task__fetch",
-                      "Bash, mcp__plugin_agent-task_agent-task__fetch"):
-            with self.assertRaisesRegex(ValueError, "must not preapprove writes or shell"):
-                validate.check_allowed_tools(self.command("triage.md"), value)
+    def test_allowed_tools_accept_only_plain_read_tools(self):
+        validate.check_allowed_tools(self.command("plan.md"), None)
+        validate.check_allowed_tools(self.command("plan.md"), "Read, Grep, Glob, LS")
+        for value in ("Bash", "Task", "Read(//etc/passwd)", "Read(${HOME}/x)",
+                      validate.PREFIX + "fetch", "WebFetch(domain:example.com)", "*"):
+            with self.assertRaisesRegex(ValueError, "may list only Read, Grep, Glob, LS"):
+                validate.check_allowed_tools(self.command("plan.md"), "Read, " + value)
+        with self.assertRaisesRegex(ValueError, "empty entry"):
+            validate.check_allowed_tools(self.command("plan.md"), "Read, , Grep")
 
-    def test_read_only_commands_reject_mutating_and_file_writing_tools(self):
-        for bare in ("update_task", "add_comment", "start_work", "download_attachments"):
-            with self.assertRaisesRegex(ValueError, "must not preapprove"):
-                validate.check_allowed_tools(
-                    self.command("report.md"), "Task, " + validate.PREFIX + bare)
-
-    def test_read_only_commands_must_keep_delegation_and_name_their_tools(self):
-        with self.assertRaisesRegex(ValueError, "must allow Task"):
-            validate.check_allowed_tools(
-                self.command("standup.md"), validate.PREFIX + "list_comments")
-        with self.assertRaisesRegex(ValueError, "must name the MCP tools"):
-            validate.check_allowed_tools(self.command("triage.md"), "Read, Grep, Glob")
-        validate.check_allowed_tools(
-            self.command("report.md"), "Task, " + validate.PREFIX + "list_comments")
-
-    def test_wildcards_and_foreign_mcp_servers_are_rejected(self):
-        with self.assertRaisesRegex(ValueError, "must not use a wildcard"):
-            validate.check_allowed_tools(self.command("triage.md"), validate.PREFIX + "*")
-        with self.assertRaisesRegex(ValueError, "only agent-task MCP tools"):
-            validate.check_allowed_tools(
-                self.command("triage.md"), "mcp__other_server__do_thing")
+    def test_plugin_folder_rejects_hooks_and_scripts(self):
+        plugin = self.root / "plugin"
+        (plugin / ".claude-plugin").mkdir(parents=True)
+        (plugin / ".claude-plugin/plugin.json").write_text('{"name": "agent-task"}')
+        (plugin / "README.md").write_text("# Plugin\n")
+        with patch.object(validate, "PLUGIN", plugin):
+            validate.check_local_code()
+            for name, content in (("run.sh", "echo hi\n"), ("pre-push", "echo hi\n"),
+                                  ("notes.md", "#!/bin/sh\necho hi\n")):
+                target = plugin / name
+                target.write_text(content)
+                with self.assertRaises(ValueError):
+                    validate.check_local_code()
+                target.unlink()
+            (plugin / "hooks").mkdir()
+            (plugin / "hooks/hooks.json").write_text('{"hooks": {}}')
+            with self.assertRaisesRegex(ValueError, "must not ship hooks"):
+                validate.check_local_code()
 
     def test_missing_heading_and_escape_are_rejected(self):
         with patch.object(validate, "ROOT", self.root):

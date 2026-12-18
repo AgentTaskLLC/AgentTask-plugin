@@ -1,7 +1,7 @@
 ---
 description: Stand up a new project via clarifying questions — type, milestones, health, priority, and optional seed groups and tasks.
 argument-hint: "[project name or idea]"
-allowed-tools: Read, Grep, Glob, mcp__plugin_agent-task_agent-task__list_spaces, mcp__plugin_agent-task_agent-task__list_task_groups, mcp__plugin_agent-task_agent-task__list_labels, mcp__plugin_agent-task_agent-task__create_project, mcp__plugin_agent-task_agent-task__create_task_group, mcp__plugin_agent-task_agent-task__create_task, mcp__plugin_agent-task_agent-task__update_task
+allowed-tools: Read, Grep, Glob
 ---
 
 # /init — initialize a new project

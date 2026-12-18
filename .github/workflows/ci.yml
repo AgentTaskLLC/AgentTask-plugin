@@ -53,7 +53,7 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - name: ShellCheck
         if: runner.os == 'Linux'
-        run: shellcheck plugins/agent-task/git-hooks/* plugins/agent-task/scripts/*.sh plugins/agent-task/statusline/*.sh
+        run: shellcheck extras/git-hooks/* extras/session-start/*.sh extras/statusline/*.sh
       - name: Release tag matches version
         if: startsWith(github.ref, 'refs/tags/v')
         env:
