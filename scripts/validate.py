@@ -12,7 +12,7 @@ import yaml
 from markdown_it import MarkdownIt
 
 from mcp_config import DEFAULT_URL
-from sync_metadata import expected_codex_manifest
+from sync_metadata import command_copy_problems, expected_codex_manifest
 
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / "plugins/agent-task"
@@ -133,6 +133,8 @@ def check_instructions():
         data = frontmatter(path)
         require(data["name"] == path.parent.name, "skill name and directory differ")
         require(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", data["name"]), "invalid skill name")
+        require(len(data["name"]) <= 64, data["name"] + ": name is over 64 characters")
+        require(len(data["description"]) <= 1024, data["name"] + ": description is over 1024 characters")
     workflow = PLUGIN / "skills/agent-task-workflow/SKILL.md"
     lines = len(workflow.read_text(encoding="utf-8").splitlines())
     require(lines <= WORKFLOW_LINE_BUDGET,
@@ -194,6 +196,35 @@ def check_links(path):
                 require(unquote(link.fragment) in heading_ids(target), "missing heading: " + href)
 
 
+def check_skill_folders():
+    # A skill can be installed as one folder, so every file it names must be inside that folder.
+    for skill in sorted((PLUGIN / "skills").glob("*/SKILL.md")):
+        folder = skill.parent.resolve()
+        for path in sorted(folder.rglob("*.md")):
+            label = str(path.relative_to(folder.parent)) + ": "
+            for token in MARKDOWN.parse(path.read_text(encoding="utf-8")):
+                for child in token.children or []:
+                    if child.type == "code_inline":
+                        # A file path in code, such as `references/tools.md`.
+                        if "/" not in child.content or not re.fullmatch(r"[\w./-]+\.md", child.content):
+                            continue
+                        targets = [path.parent / child.content, folder / child.content]
+                    elif child.type in ("link_open", "image"):
+                        link = urlsplit(child.attrGet("href" if child.type == "link_open" else "src") or "")
+                        if link.scheme or not link.path:
+                            continue
+                        targets = [path.parent / unquote(link.path)]
+                    else:
+                        continue
+                    require(any(target.resolve().is_relative_to(folder) and target.exists()
+                                for target in targets),
+                            label + "names a file outside the skill folder: "
+                            + str(targets[0].relative_to(path.parent)))
+    problems = command_copy_problems(PLUGIN)
+    require(not problems, "command copies differ from commands/: " + ", ".join(problems)
+            + "; run python3 scripts/sync_metadata.py")
+
+
 def check_local_code():
     # Claude directory policy for organizations that are not Verified: no hooks, and only
     # Markdown, text, JSON, YAML, and image files inside the plugin folder.
@@ -224,7 +255,7 @@ def main():
     args = parser.parse_args()
     errors = []
     for name, check in (("manifests", check_manifests), ("instructions", check_instructions),
-                        ("local code", check_local_code)):
+                        ("skill folders", check_skill_folders), ("local code", check_local_code)):
         try:
             value = check()
             if name == "manifests" and args.tag:
@@ -238,7 +269,7 @@ def main():
             errors.append(str(path.relative_to(ROOT)) + ": " + str(error))
     if errors:
         parser.exit(1, "\n".join(errors) + "\n")
-    print("Validated manifests, metadata, skills, command and reporter permissions, directory file policy, and local Markdown links.")
+    print("Validated manifests, metadata, self-contained skills, command and reporter permissions, directory file policy, and local Markdown links.")
 
 
 if __name__ == "__main__":

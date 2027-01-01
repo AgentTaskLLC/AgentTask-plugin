@@ -19,8 +19,8 @@ Scope hint from the user: **$ARGUMENTS**
 2. **Inventory current state.** For the scope, `list_tasks_and_subtasks` (filter by space / project
    / group; it includes subtasks) to see what already exists.
 3. **Capture untracked work.** For meaningful work happening that isn't tracked, create it:
-   `create_task` for new top-level items, `create_subtask` for pieces of an existing task. Batch
-   creates with `items[]` where possible.
+   `create_task` for new top-level items (batch with `items[]` where possible), `create_subtask` for
+   pieces of an existing task (one at a time — no batch).
 4. **Fill the gaps** on every touched item:
    - **Description** — write a real one where it's missing or stale.
    - **Labels** — `list_labels`, apply fitting labels; `create_label` for clearly-useful missing

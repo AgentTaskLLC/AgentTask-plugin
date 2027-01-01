@@ -16,11 +16,15 @@ credential interpolation are adapter details.
 | Crew status line | Optional Claude JSON adapter in `extras/` | Not supported by this adapter | Not supported by this adapter | None |
 | Recurring work | User-requested native scheduler | User-requested native scheduler | Discover native support | Discover native support |
 
-Skill discovery conventions vary by client and version. Keep the entire
-`plugins/agent-task/` bundle together: skills use relative references to command
-procedures and supporting files. For manual loading, start with
-`skills/agent-task-workflow/SKILL.md` and then the relevant specialized skill.
-Copying only an individual `SKILL.md` breaks those references.
+Skill discovery conventions vary by client and version. Every file a skill links to
+is inside that skill's own folder, so a skill can be installed as one folder. Copy
+the whole folder: an individual `SKILL.md` loses its `references/`. The specialized
+skills also tell the agent to read `agent-task-workflow` by name, so install that
+skill with them. For manual loading, start with `skills/agent-task-workflow/SKILL.md`
+and then the relevant specialized skill.
+
+`skills/agent-task-commands/references/` holds generated copies of the procedures in
+`commands/`. Edit the originals, then run `python3 scripts/sync_metadata.py`.
 
 The repository does not install or reconfigure a user's global skills, scheduler,
 or tool permissions. Commands do not pin a model. Server-authored model/runtime

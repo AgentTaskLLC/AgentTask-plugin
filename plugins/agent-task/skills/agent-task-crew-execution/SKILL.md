@@ -45,7 +45,7 @@ instruction file. Linked notes remain explicitly loaded reference data.
 
 ## Local files and schedules
 
-Claude Code's `commands/crews.md` describes its adapter. Other harnesses can read
+Claude Code's `/agent-task:crews` command describes its adapter. Other harnesses can read
 crew references on demand and use their own restriction and scheduling APIs.
 Markdown alone does not enforce grants; a reference file is not an active agent.
 
