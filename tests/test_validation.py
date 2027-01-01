@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import sync_metadata
 import validate
 
 
@@ -66,6 +67,36 @@ class ValidationTests(unittest.TestCase):
             (plugin / "hooks/hooks.json").write_text('{"hooks": {}}')
             with self.assertRaisesRegex(ValueError, "must not ship hooks"):
                 validate.check_local_code()
+
+    def test_skills_must_be_complete_inside_their_folder(self):
+        (self.root / "commands").mkdir()
+        (self.root / "commands/start.md").write_text("# Start\n")
+        (self.root / "commands/report.md").write_text("# Report\n")
+        folder = self.root / "skills/agent-task-commands"
+        folder.mkdir(parents=True)
+        skill = folder / "SKILL.md"
+        copy = folder / "references/start.md"
+        skill.write_text("[Start](references/start.md) and `references/start.md`\n")
+        with patch.object(validate, "PLUGIN", self.root):
+            sync_metadata.write_command_copies(self.root)
+            self.assertEqual([copy], list((folder / "references").iterdir()))
+            validate.check_skill_folders()
+            for text in ("[Start](../../commands/start.md)", "See `commands/start.md`.",
+                         "[Start](references/missing.md)"):
+                with self.subTest(text=text):
+                    skill.write_text(text)
+                    with self.assertRaisesRegex(ValueError, "outside the skill folder"):
+                        validate.check_skill_folders()
+            skill.write_text("[Start](references/start.md)\n")
+            (self.root / "commands/start.md").write_text("# Start, edited\n")
+            with self.assertRaisesRegex(ValueError, "copies differ from commands/: start.md"):
+                validate.check_skill_folders()
+            sync_metadata.write_command_copies(self.root)
+            (folder / "references/old.md").write_text("# Old\n")
+            with self.assertRaisesRegex(ValueError, "copies differ from commands/: old.md"):
+                validate.check_skill_folders()
+            sync_metadata.write_command_copies(self.root)
+            validate.check_skill_folders()
 
     def test_missing_heading_and_escape_are_rejected(self):
         with patch.object(validate, "ROOT", self.root):

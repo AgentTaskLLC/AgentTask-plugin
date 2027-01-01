@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- The `agent-task-commands` skill carries its nine procedures in its own `references/` folder,
+  so it works when installed as a single skill. The slash commands stay where they were.
+- `agent-task-crew-execution` no longer points to a file outside its folder.
+- `triage` follows the current `suggest_group` result (`route`), and `update` no longer suggests
+  batch creation of subtasks, which the server does not offer.
+
+### Added
+
+- Validation that every skill is complete inside its own folder and that the command copies match
+  their originals.
+
 ## 0.5.0 - 2026-12-18
 
 ### Changed

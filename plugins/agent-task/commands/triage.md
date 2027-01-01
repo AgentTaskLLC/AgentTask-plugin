@@ -21,8 +21,8 @@ Scope hint from the user: **$ARGUMENTS**
    labels**, or **no priority** — i.e. tasks that were quick-captured and never sorted. Narrow to
    `$ARGUMENTS` if it named a group/project.
 3. **Propose a routing for each** (don't mutate yet):
-   - **Group** — `suggest_group({ spaceUuid, title, description })`; trust an `auto` recommendation,
-     otherwise pick from `list_task_groups` using each group's `description` as a hint.
+   - **Group** — `suggest_group({ spaceUuid, title, description })`; follow a `route`
+     decision, otherwise pick from `list_task_groups` using each group's `description` as a hint.
    - **Project** — map to one from `list_projects` when it clearly fits; else leave unlinked.
    - **Labels** — `list_labels`; apply fitting ones, `create_label` only for a clearly-useful
      missing one (keep the taxonomy tight).
